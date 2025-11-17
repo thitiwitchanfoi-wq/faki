@@ -1,64 +1,68 @@
-# Hello World Static Website
+# Sales Recording System
 
 ## Overview
+ระบบบันทึกการขายแบบเต็มรูปแบบ พัฒนาด้วย Node.js, Express.js, Neon Postgres และ Bootstrap พร้อม Dark Mode
 
-This is a simple, single-page static website that displays a "Hello World" message in both English and Thai. The project consists of a single HTML file with embedded CSS styling, featuring a modern gradient background and animated text presentation. It's designed as a minimal demonstration or starter template with no backend functionality, database, or external dependencies.
+## Project Structure
+- **Backend**: Node.js + Express.js
+- **Database**: Neon Postgres (Cloud Serverless PostgreSQL)
+- **Template Engine**: EJS
+- **Frontend**: Bootstrap 5.3.2 + Custom CSS/JS
+- **Server Port**: 5000
 
-## User Preferences
+## Recent Changes
+- **2025-11-17**: แปลงจาก SQLite เป็น Neon Postgres สำหรับ Vercel deployment
+  - ติดตั้ง @neondatabase/serverless และ ws packages
+  - แปลง database.js ให้ใช้ Pool connection และ async/await
+  - แปลง server.js ทุก route ให้ใช้ async/await
+  - เปลี่ยน SQL syntax จาก SQLite เป็น PostgreSQL
+  - เพิ่มไฟล์ NEON_SETUP.md สำหรับคู่มือการตั้งค่า
+  - อัพเดท vercel.json เพื่อรองรับ Vercel deployment
+  - ลบ better-sqlite3 package
+- **2025-11-14**: เพิ่มระบบจัดการหมวดหมู่ครบถ้วนพร้อมระบบป้องกันข้อมูล
+  - สร้างตาราง categories และเชื่อมโยงกับ sales (foreign key)
+  - เปิดใช้งาน SQLite Foreign Key Enforcement (PRAGMA foreign_keys=ON)
+  - เพิ่ม 6 หมวดหมู่เริ่มต้น: ทั่วไป, อาหาร, เครื่องดื่ม, เสื้อผ้า, อิเล็กทรอนิกส์, อื่นๆ
+  - สร้างหน้าจัดการหมวดหมู่ (เพิ่ม/ลบหมวดหมู่)
+  - ป้องกันการลบหมวดหมู่ที่มีรายการขายอ้างอิงอยู่
+  - เพิ่มฟิลเตอร์หมวดหมู่ในทุกส่วนสรุป (ต่อวัน, ต่อเดือน, ผลสรุปรวม)
+  - แสดง dropdown เลือกหมวดหมู่ในฟอร์มเพิ่ม/แก้ไขรายการขาย
+- **2025-11-14**: เพิ่มฟีเจอร์ "ดูผลสรุปรวม" พร้อมรายละเอียดตามวัน
+  - เพิ่ม query ใน server.js สำหรับดึงยอดรวมทั้งหมดและรายการตามวัน
+  - เพิ่มปุ่ม "ดูผลสรุปรวม" ในส่วนสรุปยอดต่อวัน
+  - แสดงผลยอดรวมทั้งหมด, กำไรรวม, เฉพาะทุน และจำนวนรายการทั้งหมด
+  - เพิ่มตารางแสดงรายละเอียดแต่ละวัน พร้อมยอดรวม กำไร และทุนของแต่ละวัน
+  - ใช้ query parameter ?summary=1 ในการแสดง/ซ่อนผลสรุป
+- **2025-11-14**: เปลี่ยนทั้งโปรเจกต์จาก PHP เป็น Node.js
+  - แปลง PHP server เป็น Express.js
+  - แปลง PDO database เป็น better-sqlite3
+  - แปลง PHP templates เป็น EJS
+  - ย้าย static assets (CSS, JS) มาใช้กับ Express
+  - ลบไฟล์ PHP ทั้งหมด (public/, src/, migrations/)
+  - อัปเดต workflow ใช้ `npm start` แทน `python -m http.server`
+  - ระบบทำงานได้เต็มรูปแบบเหมือนเดิม
 
-Preferred communication style: Simple, everyday language.
+## Features
+- เพิ่ม/แก้ไข/ลบรายการขาย
+- จัดการหมวดหมู่สินค้า (เพิ่ม/ลบหมวดหมู่)
+- เลือกหมวดหมู่เมื่อบันทึกรายการขาย
+- กรองรายการตามหมวดหมู่ในทุกส่วนสรุป
+- สรุปยอดต่อวัน และต่อเดือน
+- ดูผลสรุปรวมทั้งหมด (ยอดรวม, กำไรรวม, เฉพาะทุน)
+- คำนวณกำไรและทุน
+- ป้องกันการลบหมวดหมู่ที่มีรายการขายอ้างอิง
+- Dark Mode with localStorage
+- Responsive design
 
-## System Architecture
+## Technical Details
+- Database: Neon Postgres (Cloud) - ต้องตั้งค่า DATABASE_URL environment variable
+- ตารางจะถูกสร้างอัตโนมัติเมื่อ server รันครั้งแรก
+- Server รันบน port 5000 (bind to 0.0.0.0)
+- ใช้ EJS สำหรับ server-side rendering
+- Bootstrap Modals สำหรับแก้ไขและลบข้อมูล
+- PostgreSQL Foreign Key Constraints เพื่อความปลอดภัยของข้อมูล
+- หมวดหมู่เริ่มต้น 6 หมวดหมู่จะถูกสร้างอัตโนมัติหากยังไม่มี
+- รองรับการ deploy บน Vercel (serverless)
 
-### Frontend Architecture
-
-**Technology Stack:**
-- Pure HTML5 with embedded CSS
-- No JavaScript frameworks or libraries
-- No build process or compilation required
-
-**Design Decisions:**
-- **Single-file architecture**: All HTML and CSS are contained in one `index.html` file for maximum simplicity and portability
-- **Embedded styles**: CSS is included within `<style>` tags rather than external stylesheets, eliminating the need for additional file requests
-- **Responsive design**: Uses flexbox for centering and `min-height: 100vh` to ensure full viewport coverage on all screen sizes
-- **Modern styling approach**: Implements CSS animations, gradient backgrounds, and glass-morphism effects (semi-transparent container with backdrop) for visual appeal
-
-**Layout Strategy:**
-- Centered content using flexbox (`display: flex`, `justify-content: center`, `align-items: center`)
-- Mobile-first viewport meta tag ensures proper scaling on mobile devices
-- Container-based layout with max-width constraint for readability
-
-**Visual Design:**
-- Purple gradient background (`linear-gradient(135deg, #667eea 0%, #764ba2 100%)`)
-- White semi-transparent card container with border radius and shadow for depth
-- Fade-in-up animation (`fadeInUp`) for progressive content reveal
-- Accessible color contrast between text and backgrounds
-- Bilingual content: "Hello World" in English and "สวัสดีชาวโลก" in Thai
-
-### Backend Architecture
-
-**Not applicable** - This is a static website with no server-side processing, API endpoints, or backend logic.
-
-### Data Storage
-
-**Not applicable** - No database or persistent storage is used. This is a stateless static page.
-
-### Authentication & Authorization
-
-**Not applicable** - No user authentication or authorization mechanisms are implemented.
-
-## External Dependencies
-
-**None** - This project has zero external dependencies. It uses:
-- No third-party CSS frameworks (Bootstrap, Tailwind, etc.)
-- No JavaScript libraries or frameworks (React, Vue, jQuery, etc.)
-- No CDN resources
-- No web fonts (relies on system fonts: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif)
-- No external APIs or services
-- No build tools or package managers
-
-The entire application runs client-side in any modern web browser without requiring internet connectivity or external resources.
-
-## Deployment
-
-The website is served using Python's built-in HTTP server module on port 5000. The workflow is configured to automatically start the server when the project runs.
+## Setup Instructions
+ดูวิธีการตั้งค่า Neon Database ได้ที่ `NEON_SETUP.md`
